@@ -1,5 +1,5 @@
+# Create Your First FastAPI App
 from fastapi import FastAPI
-from pydantic import BaseModel, Field
 
 app = FastAPI(
     title="EduRisk Analytics API",
@@ -7,36 +7,24 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# Endpoint home 
+@app.get("/")
+def home():
+    return {
+        "message": "EduRisk Analytics API is running",
+        "version": "Lab 08",
+        "status": "success",
+        "available_endpoints": [
+            "/students",
+            "/summary",
+            "/students/{student_id}",
+            "/courses/{course_name}",
+            "/filter-students",
+            "/docs"
+        ]
+    }
 
-class RiskCheckRequest(BaseModel):
-    student_name: str = Field(
-        min_length=1,
-        description="Student full name"
-    )
-    course: str = Field(
-        min_length=1,
-        description="Course name"
-    )
-    score: int = Field(
-        ge=0,
-        le=100,
-        description="Student score from 0 to 100"
-    )
-    attendance: int = Field(
-        ge=0,
-        le=100,
-        description="Attendance percentage from 0 to 100"
-    )
-    study_hours: int = Field(
-        ge=0,
-        description="Weekly study hours"
-    )
-    notes: str | None = Field(
-        default=None,
-        description="Optional note about the student"
-    )
-
-
+# Add Sample Student Data
 students = [
     {
         "student_id": "S001",
@@ -76,34 +64,15 @@ students = [
     },
     {
         "student_id": "S005",
-        "student_name": "Rithy",
+        "student_name": "Rithy", 
         "course": "Web App",
         "score": 52,
         "attendance": 58,
         "study_hours": 5,
         "risk_level": "High Risk"
-    }
+    } 
 ]
-
-
-@app.get("/")
-def home():
-    return {
-        "message": "EduRisk Analytics API is running",
-        "version": "Lab 09",
-        "status": "success",
-        "available_endpoints": [
-            "/students",
-            "/summary",
-            "/students/{student_id}",
-            "/courses/{course_name}",
-            "/filter-students",
-            "/risk-check",
-            "/docs"
-        ]
-    }
-
-
+# students Endpoint
 @app.get("/students")
 def get_students():
     return {
@@ -112,7 +81,7 @@ def get_students():
         "students": students
     }
 
-
+# summary Endpoint
 @app.get("/summary")
 def get_summary():
     total_students = len(students)
@@ -130,7 +99,7 @@ def get_summary():
         "high_risk_students": high_risk_count
     }
 
-
+# Step 17: Ar Endpoint
 @app.get("/students/{student_id}")
 def get_student_by_id(student_id: str):
     for student in students:
@@ -143,9 +112,9 @@ def get_student_by_id(student_id: str):
     return {
         "status": "error",
         "message": "Student not found"
-    }
+    } 
 
-
+# Add a Course Path Parameter Endpoint
 @app.get("/courses/{course_name}")
 def get_students_by_course(course_name: str):
     results = [
@@ -160,7 +129,7 @@ def get_students_by_course(course_name: str):
         "students": results
     }
 
-
+# Add a Query Parameter Endpoint 
 @app.get("/filter-students")
 def filter_students(
     course: str | None = None,
@@ -188,33 +157,4 @@ def filter_students(
         },
         "count": len(results),
         "students": results
-    }
-
-
-@app.post("/risk-check")
-def risk_check(data: RiskCheckRequest):
-    if data.score < 60 or data.attendance < 70:
-        risk_level = "High Risk"
-        message = "Student needs urgent academic support."
-        recommendation = "Schedule advising and review attendance."
-    elif data.score < 75 or data.attendance < 80:
-        risk_level = "Medium Risk"
-        message = "Student may need additional monitoring."
-        recommendation = "Encourage study planning and follow-up."
-    else:
-        risk_level = "Low Risk"
-        message = "Student appears on track."
-        recommendation = "Continue regular monitoring."
-
-    return {
-        "status": "success",
-        "student_name": data.student_name,
-        "course": data.course,
-        "score": data.score,
-        "attendance": data.attendance,
-        "study_hours": data.study_hours,
-        "risk_level": risk_level,
-        "message": message,
-        "recommendation": recommendation,
-        "notes": data.notes
     }
